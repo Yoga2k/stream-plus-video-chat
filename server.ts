@@ -827,10 +827,27 @@ app.get('/google9f9b6ae61c58e73a.html', (_req: Request, res: Response) => {
   res.type('text/html').send('google-site-verification: google9f9b6ae61c58e73a.html');
 });
 
+const PRIMARY_DOMAIN = process.env.PRIMARY_DOMAIN || 'yuga.com';
+
+function getRequestBaseUrl(req: Request): string {
+  const rawHost = (req.headers.host || PRIMARY_DOMAIN).toLowerCase();
+  if (rawHost.startsWith('localhost') || rawHost.startsWith('127.0.0.1')) {
+    return `http://${rawHost}`;
+  }
+  const protoHeader = String(req.headers['x-forwarded-proto'] || 'https')
+    .split(',')[0]
+    .trim();
+  const protocol = protoHeader === 'http' ? 'http' : 'https';
+  // Canonicalize www.yuga.com or Render default subdomain to primary domain yuga.com for SEO endpoints
+  const canonicalHost =
+    rawHost === `www.${PRIMARY_DOMAIN}` || rawHost.endsWith('.onrender.com')
+      ? PRIMARY_DOMAIN
+      : rawHost;
+  return `${protocol}://${canonicalHost}`;
+}
+
 app.get('/robots.txt', (req: Request, res: Response) => {
-  const host = req.headers.host || `localhost:${PORT}`;
-  const protocol = req.headers['x-forwarded-proto'] || 'http';
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = getRequestBaseUrl(req);
   const robotsTxt = [
     'User-agent: Googlebot',
     'Allow: /',
@@ -964,9 +981,7 @@ const SEO_LANDING_ROUTES: Record<
 };
 
 app.get('/sitemap.xml', (req: Request, res: Response) => {
-  const host = req.headers.host || `localhost:${PORT}`;
-  const protocol = req.headers['x-forwarded-proto'] || 'http';
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = getRequestBaseUrl(req);
   const today = new Date().toISOString().split('T')[0];
 
   const urlEntries = Object.entries(SEO_LANDING_ROUTES)
@@ -1003,9 +1018,7 @@ app.get('/manifest.json', (_req: Request, res: Response) => {
 });
 
 app.get('/api/seo-audit', (req: Request, res: Response) => {
-  const host = req.headers.host || `localhost:${PORT}`;
-  const protocol = req.headers['x-forwarded-proto'] || 'http';
-  const baseUrl = `${protocol}://${host}`;
+  const baseUrl = getRequestBaseUrl(req);
 
   let htmlContent = '';
   try {
@@ -1129,9 +1142,8 @@ async function startServer() {
           res.type('text/html').send(baseIndexHtml);
           return;
         }
-        const host = req.headers.host || 'stream-plus-video-chat.onrender.com';
-        const protocol = req.headers['x-forwarded-proto'] || 'https';
-        const canonicalUrl = `${protocol}://${host}${cleanPath === '/' ? '/' : cleanPath}`;
+        const baseUrl = getRequestBaseUrl(req);
+        const canonicalUrl = `${baseUrl}${cleanPath === '/' ? '/' : cleanPath}`;
         const safeTitle = seoMeta.title.replace(/&/g, '&amp;');
         const safeDesc = seoMeta.description.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
         const safeH1 = seoMeta.h1.replace(/&/g, '&amp;');

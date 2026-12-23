@@ -1373,8 +1373,8 @@ export const AdminCctvView: React.FC<AdminCctvViewProps> = ({
                       <span className="font-bold text-emerald-400">Connected (cluster0)</span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-slate-800">
-                      <span className="text-slate-400">Render Free Web Service</span>
-                      <span className="font-bold text-emerald-400">Live (stream-plus-video-chat)</span>
+                      <span className="text-slate-400">Custom Domain &amp; Hosting</span>
+                      <span className="font-bold text-emerald-400">Live (yuga.com)</span>
                     </div>
                   </div>
                 </div>

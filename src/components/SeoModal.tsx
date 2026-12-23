@@ -143,7 +143,7 @@ export const SeoModal: React.FC<SeoModalProps> = ({ isOpen, onClose }) => {
                 <div>
                   <div className="font-semibold text-slate-800 leading-tight">Stream+ Video Chat</div>
                   <div className="text-[11px] text-slate-500 leading-tight">
-                    https://streamplus.chat
+                    https://yuga.com
                   </div>
                 </div>
               </div>
